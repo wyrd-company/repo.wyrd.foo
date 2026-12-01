@@ -1,0 +1,86 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "dcb_0.3.1_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "93a239fb40c22cadf694cb37138aa81453b04bec2b8afec8ddceee8c24fb835c",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "dcb_0.3.1_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "071fdd1ec03abd48e7dbee97df2042ebf53426c3e0bfe4eedfa2baaf55992167",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_x86_64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "dcb_0.3.1_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "68bc86dbe7550cecab939cbb33fb01cf2e4c88d6ea862aeb21f44c3fa7a2b0a4",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcb_0.3.1_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "b0803673ed5bb955c0c59ecdbe4c3b6a468f4d83d75fe6849aba5337f0bf5dc2",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcb_0.3.1_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "80b1152f127b08576df08165d5d2a1f3c4ccfb228b18efa8cbdaad068eecc7e1",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_aarch64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcb_0.3.1_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "23cbe72739628c325c695c34a8c87009451f74462639bd51754ef50cb834685b",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.3.1/dcb_0.3.1_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "dcb",
+    "description": "Build and run development containers",
+    "homepage": "https://github.com/wyrd-company/devcontainer-builder",
+    "license": "MIT",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "dcb"
+  },
+  "product": "dcb",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "package": "dcb-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "816c50006a496af92034f4a7e5b7dc580f730883",
+    "repository": "wyrd-company/devcontainer-builder"
+  },
+  "tag": "0.3.1",
+  "version": "0.3.1"
+}
