@@ -1,0 +1,97 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "trowel_0.4.0_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "37bb9fc66037f0ad8208c32c608543217052f7a94b52c142027e1c630bc6d240",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "trowel_0.4.0_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "bc5c78a8bebf480c3547ac6d482ea9779e83ec47dae181187651adee682e64bf",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "trowel_0.4.0_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "a6d66da44e49fb31e9f56c531ce3dee82da8cb237d5949e20200d991907536b5",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_x86_64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "trowel_0.4.0_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "b3a4de4ad750467ddcb5741acb431b5e568595760459fd86be21c8114cfe0a7c",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_aarch64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "trowel_0.4.0_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "43be3495afec0038740e873b84d0cf07b431ad14291ea22f40e2dc89d90af6ce",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "trowel_0.4.0_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "1611c9c7a35a5bb69e9179cda07e4c81fbc51883162c955340dfe88866d3358a",
+      "url": "https://github.com/wyrd-company/trowel/releases/download/0.4.0/trowel_0.4.0_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "trowel",
+    "description": "Relay HTTP webhooks into NATS JetStream and JetStream messages out to HTTP or commands",
+    "homepage": "https://github.com/wyrd-company/trowel",
+    "license": "Apache-2.0",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "trowel"
+  },
+  "product": "trowel",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "installation": {
+        "files": {
+          "packaging/trowel.service": "/usr/lib/systemd/system/trowel.service"
+        },
+        "hooks": {
+          "post-install": "packaging/postinstall.sh",
+          "post-remove": "packaging/postremove.sh",
+          "pre-install": "packaging/preinstall.sh",
+          "pre-remove": "packaging/preremove.sh"
+        }
+      },
+      "package": "trowel-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "b8fdfff5c7b0bdaa9d3b7b2833ae306a8a61a33b",
+    "repository": "wyrd-company/trowel"
+  },
+  "tag": "0.4.0",
+  "version": "0.4.0"
+}
