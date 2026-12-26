@@ -248,6 +248,9 @@ def prepare():
         missing = [name for name in APP_ENV if not os.environ.get(name)]
         if missing:
             raise ReleaseError(f"Missing publisher credential environment variables: {', '.join(missing)}.")
+    # Only the token step uses them. Nothing this script starts should see them.
+    for name in APP_ENV:
+        os.environ.pop(name, None)
     if shutil.which("rpm") is None:
         run("sudo", "apt-get", "update")
         run("sudo", "apt-get", "install", "--yes", "rpm")

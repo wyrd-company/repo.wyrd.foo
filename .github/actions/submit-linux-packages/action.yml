@@ -56,4 +56,7 @@ runs:
         APP_TOKEN: ${{ steps.token.outputs.token }}
         GH_TOKEN: ${{ steps.token.outputs.token }}
         PUBLISHER_WORK: ${{ steps.prepare.outputs.work }}
+        # Only the token step uses the App's key.
+        REPO_WYRD_FOO_PUBLISHER_APP_ID: ""
+        REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY: ""
       run: python3 "$GITHUB_ACTION_PATH/../../../scripts/submit-linux-packages.py" submit
