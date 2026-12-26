@@ -65,6 +65,35 @@ with an ASCII-armored copy of the same repository key at `pubkey.asc`.
 
 Prebuilt Arch packages are published to the AUR as `<product>-bin`.
 
+## Submit Linux packages from Intentional Release
+
+<!-- rumdl-disable MD013 -->
+
+Select both `github-release` and `linux-packages` in the [release chain interview](https://intentional.foo/docs/release/release-chain/). Use the package and AUR answers for your product, with one entry at each prompt.
+
+| Product repository | `linux_packages` | `linux_packages_aur` |
+| --- | --- | --- |
+| `wyrd-company/toha` | `toha toha --version` | `toha-bin toha --version` |
+| `wyrd-company/trowel` | `trowel trowel --version` | `trowel-bin trowel --version` |
+| `wyrd-company/wyrwood` | `wyrwood wyrwood --version` | `wyrwood-bin wyrwood --version` |
+| `wyrd-company/deck` | `wyrd-deck deck --version` | `wyrd-deck-bin deck --version` |
+| `wyrd-company/devcontainer-builder` | `dcb dcb --version` | `dcb-bin dcb --version` |
+
+| Interview answer | Value |
+| --- | --- |
+| `linux_packages_architectures` | Select `amd64` and `arm64` |
+| `linux_packages_apt_source` | `https://repo.wyrd.foo/apt stable main` |
+| `linux_packages_apt_key` | `https://repo.wyrd.foo/pubkey.asc` or `https://repo.wyrd.foo/pubkey.gpg` |
+| `linux_packages_rpm_repository` | `https://repo.wyrd.foo/wyrd.repo` |
+| `linux_packages_submit_recipe` | `wyrd-company/repo.wyrd.foo/.github/actions/submit-linux-packages@<commit>` |
+| `linux_packages_secrets` | `REPO_WYRD_FOO_PUBLISHER_APP_ID,REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY` |
+
+Replace `<commit>` with the full Git commit that contains the action. Set the two Actions secrets to the publisher App's client ID and private key. The release chain passes them as environment variables when the GitHub Release is public. It passes `version`, `release` (the bare version tag), `files-directory` (including `SHA256SUMS`), `consumer-path` (the plan's JSON) and `dry-run` to the action on an x86-64 Ubuntu runner.
+
+The dry run uses the publisher commit currently pinned on `main`. It checks the product, the release tag and commit, the package metadata and digests, what consumers will install, and whether the inbox already holds different content for that version. It builds the publisher's AUR recipe against the staged archive, installs it in Arch with systemd, and upgrades a second system from the published recipe when that version builds and installs. The publisher credential, public release URLs and publisher availability are checked at submission and publication time.
+
+<!-- rumdl-enable MD013 -->
+
 ## Submit a release
 
 Product repositories submit a release manifest with the

@@ -59,6 +59,12 @@ proposed-design:
     wyrd-company organization and requires their repository, tag, and filename
     path segments to agree with the manifest. A release path is immutable: an
     identical resubmission is a no-op and different content is rejected.
+  linux-package-submission: >-
+    Intentional Release calls .github/actions/submit-linux-packages in a checkout of the release tag, passing the version, release tag, staged files directory with SHA256SUMS, the plan's consumer-path JSON, and dry-run as the text true or false. Both modes fetch the immutable publisher code named by the single PUBLISHER_CODE_SHA_SENTINEL ref in publish.yml on main. The pinned allowlist identifies the caller by source_repository and supplies the package metadata and publication targets. The action checks the caller plans to consume the native package on amd64 and arm64 from the published APT and RPM repositories, including an approved APT key, and the package from the AUR.
+
+    The action records the caller's checked-out commit and selects the two Linux archives by the root binary's ELF header, and the two DEBs and two RPMs by package metadata. It compares each selected file with SHA256SUMS. The manifest orders archives, DEBs and RPMs, with amd64 before arm64 within each format.
+
+    For a dry run, the pinned publisher stages the manifest into a local clone of the public inbox. The action creates a local commit for a new manifest or checks out the original addition for a replay. It runs the pinned queue and tag validation, stages the supplied files and renders the AUR recipe. It supplies the staged x86-64 archive at the recipe's local source name and builds with makepkg as an unprivileged user. On an Arch systemd container it checks the installation's version and binary ownership. It repeats the test over the public AUR package in a second clean container when the published version builds and installs. A newer published version or an unreadable AUR fails. A dry run requires no credential and leaves credential, public URL and publisher availability checks to submission and publication.
   github-app-handoff: >-
     Product workflows mint an installation token with
     actions/create-github-app-token. The installation is scoped to
@@ -80,15 +86,9 @@ proposed-design:
     repository rulesets prevent force pushes and deletion and narrow the inbox
     bypass to the publisher App.
   publishing-contract: >-
-    Product repositories submit releases through the shared
-    .github/actions/submit-release action with an installation token for the
-    repo-wyrd-foo-publisher GitHub App. The App is installed only on
-    wyrd-company/repo.wyrd.foo with Metadata read and Contents read/write and
-    no Actions, Administration, Secrets, Workflows, Pull requests, or other
-    repository permissions; its token is never persisted in a checkout. Product
-    workflows provide REPO_WYRD_FOO_PUBLISHER_APP_ID and
-    REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY. The publisher workflow uses
-    REPO_WYRD_FOO_GPG_KEY, REPO_WYRD_FOO_S3_API as the full R2 bucket URL of
+    The shared .github/actions/submit-linux-packages action reads REPO_WYRD_FOO_PUBLISHER_APP_ID and REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY in submit mode, after the caller has published the GitHub Release. Products that build their own manifest use .github/actions/submit-release. The repo-wyrd-foo-publisher GitHub App is installed only on wyrd-company/repo.wyrd.foo with Metadata read and Contents read/write permission. Its token is never persisted in a checkout.
+
+    The publisher workflow uses REPO_WYRD_FOO_GPG_KEY, REPO_WYRD_FOO_S3_API as the full R2 bucket URL of
     the form https://<account>.r2.cloudflarestorage.com/<bucket>,
     REPO_WYRD_FOO_S3_ACCESS_KEY, REPO_WYRD_FOO_S3_SECRET, AUR_ACCOUNT, and
     AUR_PRIVATE_KEY. The workflow derives the S3 endpoint and bucket without
