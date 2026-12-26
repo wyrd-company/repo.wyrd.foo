@@ -263,8 +263,11 @@ class SubmissionTests(unittest.TestCase):
     def archive(self, name, machine, *, elf=True, binary="sample-tool", elf_type=2, abi=0):
         header = b"\x7fELF\x02\x01\x01" + bytes([abi]) + bytes(8)
         header += elf_type.to_bytes(2, "little") + machine.to_bytes(2, "little")
+        if not elf:
+            # Keep the type and architecture offsets so the magic itself is tested.
+            header = b"\xcf\xfa\xed\xfe" + header[4:]
         with tarfile.open(self.files / name, "w:gz") as tar:
-            for member, contents in ((binary, header if elf else bytes(20)),
+            for member, contents in ((binary, header),
                                      ("LICENSE", b"test"), ("README.md", b"test")):
                 info = tarfile.TarInfo(member)
                 info.size = len(contents)
