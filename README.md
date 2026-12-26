@@ -74,10 +74,12 @@ Select both `github-release` and `linux-packages` in the [release chain intervie
 | Product repository | `linux_packages` | `linux_packages_aur` |
 | --- | --- | --- |
 | `wyrd-company/toha` | `toha toha --version` | `toha-bin toha --version` |
-| `wyrd-company/trowel` | `trowel trowel --version` | `trowel-bin trowel --version` |
+| `wyrd-company/trowel` | `trowel trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` | `trowel-bin trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` |
 | `wyrd-company/wyrwood` | `wyrwood wyrwood --version` | `wyrwood-bin wyrwood --version` |
 | `wyrd-company/deck` | `wyrd-deck deck --version` | `wyrd-deck-bin deck --version` |
 | `wyrd-company/devcontainer-builder` | `dcb dcb --version` | `dcb-bin dcb --version` |
+
+On Arch Linux, `dcb-bin` conflicts with `iproute2`, which already owns `/usr/bin/dcb`.
 
 | Interview answer | Value |
 | --- | --- |

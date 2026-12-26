@@ -88,11 +88,7 @@ proposed-design:
   publishing-contract: >-
     The shared .github/actions/submit-linux-packages action reads REPO_WYRD_FOO_PUBLISHER_APP_ID and REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY in submit mode, after the caller has published the GitHub Release. Products that build their own manifest use .github/actions/submit-release. The repo-wyrd-foo-publisher GitHub App is installed only on wyrd-company/repo.wyrd.foo with Metadata read and Contents read/write permission. Its token is never persisted in a checkout.
 
-    The publisher workflow uses REPO_WYRD_FOO_GPG_KEY, REPO_WYRD_FOO_S3_API as the full R2 bucket URL of
-    the form https://<account>.r2.cloudflarestorage.com/<bucket>,
-    REPO_WYRD_FOO_S3_ACCESS_KEY, REPO_WYRD_FOO_S3_SECRET, AUR_ACCOUNT, and
-    AUR_PRIVATE_KEY. The workflow derives the S3 endpoint and bucket without
-    logging the configured URL.
+    The publisher workflow uses REPO_WYRD_FOO_GPG_KEY, REPO_WYRD_FOO_S3_API as the full R2 bucket URL of the form https://<account>.r2.cloudflarestorage.com/<bucket>, REPO_WYRD_FOO_S3_ACCESS_KEY, REPO_WYRD_FOO_S3_SECRET, AUR_ACCOUNT, and AUR_PRIVATE_KEY. The workflow derives the S3 endpoint and bucket without logging the configured URL.
   repository-rulesets: >-
     The release-manifests inbox is created from an existing commit before App
     credentials are distributed, never as an orphan branch, so the first
