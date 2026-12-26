@@ -1,0 +1,59 @@
+# ---
+# relationships:
+#   implements: package-repository-publishing
+# ---
+
+name: Submit Linux packages
+description: Check or submit the calling product's Linux release files to repo.wyrd.foo
+
+inputs:
+  version:
+    description: Stable version of the release unit
+    required: true
+  release:
+    description: GitHub Release tag
+    required: true
+  files-directory:
+    description: Directory containing the release files and SHA256SUMS
+    required: true
+  consumer-path:
+    description: Consumer settings for the Linux packages, as JSON
+    required: true
+  dry-run:
+    description: Text true to check without credentials, or false to submit
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare Linux package submission
+      id: prepare
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        RELEASE: ${{ inputs.release }}
+        FILES_DIRECTORY: ${{ inputs.files-directory }}
+        CONSUMER_PATH: ${{ inputs.consumer-path }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/submit-linux-packages.py" prepare
+
+    - name: Create repository-scoped installation token
+      id: token
+      if: inputs.dry-run == 'false'
+      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3
+      with:
+        client-id: ${{ env.REPO_WYRD_FOO_PUBLISHER_APP_ID }}
+        private-key: ${{ env.REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY }}
+        owner: wyrd-company
+        repositories: repo.wyrd.foo
+        permission-contents: write
+
+    - name: Commit release manifest and request publication
+      if: inputs.dry-run == 'false'
+      shell: bash
+      env:
+        APP_SLUG: ${{ steps.token.outputs.app-slug }}
+        APP_TOKEN: ${{ steps.token.outputs.token }}
+        GH_TOKEN: ${{ steps.token.outputs.token }}
+        PUBLISHER_WORK: ${{ steps.prepare.outputs.work }}
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/submit-linux-packages.py" submit
