@@ -52,6 +52,20 @@ check_install() {
   fi
 }
 
+# pacman exits 0 when a package's install script fails, so its message decides.
+install_candidate() {
+  local output
+  if ! output="$(docker exec --env LC_ALL=C "$container" pacman -U --noconfirm -- "$1" 2>&1)"; then
+    printf '%s\n' "$output" >&2
+    return 1
+  fi
+  printf '%s\n' "$output"
+  if grep -q '^error: command failed to execute correctly' <<<"$output"; then
+    echo "An install script of $package $version failed on Arch. pacman reported success; its output is above." >&2
+    return 1
+  fi
+}
+
 start_system
 candidate=/home/builder/candidate
 docker exec "$container" install -d -o builder -g builder "$candidate"
@@ -61,7 +75,7 @@ docker exec --user builder --workdir "$candidate" "$container" makepkg --syncdep
 package_file="$(docker exec --user builder --workdir "$candidate" "$container" makepkg --packagelist)"
 candidate_info="$(docker exec "$container" pacman -Qp -- "$package_file")"
 candidate_version="${candidate_info#* }"
-docker exec "$container" pacman -U --noconfirm -- "$package_file"
+install_candidate "$package_file"
 check_install
 echo "Installed $package $candidate_version and verified it owns /usr/bin/$binary."
 
@@ -98,6 +112,22 @@ if [[ "$comparison" == 1 ]]; then
   echo "The AUR has newer $package $published_version than the candidate $candidate_version." >&2
   exit 1
 fi
+# A source that is gone or altered leaves nothing to upgrade from. A server
+# that does not answer says nothing about that, so it fails the check.
+for attempt in 1 2 3 4; do
+  if reason="$(docker exec --user builder --workdir "$published" "$container" \
+      makepkg --verifysource --noconfirm 2>&1)"; then
+    break
+  fi
+  if ! grep -q '^curl: ([0-9]' <<<"$reason" || grep -q 'returned error: 4' <<<"$reason"; then
+    break
+  fi
+  if [[ "$attempt" == 4 ]]; then
+    echo "Cannot download the published $package $published_version after four attempts. $reason" >&2
+    exit 1
+  fi
+  sleep "$attempt"
+done
 if ! reason="$(docker exec --user builder --workdir "$published" "$container" \
     makepkg --syncdeps --install --noconfirm 2>&1)"; then
   printf 'Published AUR package %s %s could not build or install. The fresh install passed.\n%s\n' \
@@ -108,6 +138,6 @@ installed="$(docker exec "$container" pacman -Q -- "$package")"
 # systemd mounts its own /tmp after boot, so copy to the container's home.
 upgrade_file="/home/builder/${candidate_file##*/}"
 docker cp "$candidate_file" "$container:$upgrade_file"
-docker exec "$container" pacman -U --noconfirm -- "$upgrade_file"
+install_candidate "$upgrade_file"
 check_install
 echo "Installed candidate $package $candidate_version over published $installed."

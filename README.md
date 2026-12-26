@@ -77,9 +77,8 @@ Select both `github-release` and `linux-packages` in the [release chain intervie
 | `wyrd-company/trowel` | `trowel trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` | `trowel-bin trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` |
 | `wyrd-company/wyrwood` | `wyrwood wyrwood --version` | `wyrwood-bin wyrwood --version` |
 | `wyrd-company/deck` | `wyrd-deck deck --version` | `wyrd-deck-bin deck --version` |
-| `wyrd-company/devcontainer-builder` | `dcb dcb --version` | `dcb-bin dcb --version` |
 
-On Arch Linux, `dcb-bin` conflicts with `iproute2`, which already owns `/usr/bin/dcb`.
+`wyrd-company/devcontainer-builder` cannot use this yet. `iproute2` has a command called `dcb` too, so our package does not install on Arch or Fedora when `iproute2` is there, and on Debian root gets the other command. [Its issue](https://github.com/wyrd-company/devcontainer-builder/issues/112) has the details.
 
 | Interview answer | Value |
 | --- | --- |
@@ -92,7 +91,7 @@ On Arch Linux, `dcb-bin` conflicts with `iproute2`, which already owns `/usr/bin
 
 Replace `<commit>` with the full Git commit that contains the action. Set the two Actions secrets to the publisher App's client ID and private key. The action takes the key for now, until [a signed token replaces it](https://github.com/wyrd-company/repo.wyrd.foo/issues/13). The release chain passes them as environment variables when the GitHub Release is public. It passes `version`, `release` (the bare version tag), `files-directory` (including `SHA256SUMS`), `consumer-path` (the plan's JSON) and `dry-run` to the action on an x86-64 Ubuntu runner.
 
-The dry run uses the publisher commit currently pinned on `main`. It checks the product, the release tag and commit, the package metadata and digests, what consumers will install, and whether the inbox already holds different content for that version. It builds the publisher's AUR recipe against the staged archive, installs it in Arch with systemd, and upgrades a second system from the published recipe when that version builds and installs. The publisher credential, public release URLs and publisher availability are checked at submission and publication time.
+The dry run uses the publisher commit currently pinned on `main`. It checks the product, the release tag and commit, the package metadata and digests, what consumers will install, and whether the inbox already holds different content for that version. It builds the publisher's AUR recipe against the staged archive, installs it in Arch with systemd, and upgrades a second system from the published recipe when that version builds and installs. A failing install script fails the dry run, although pacman itself reports success. The publisher credential, public release URLs and publisher availability are checked at submission and publication time.
 
 <!-- rumdl-enable MD013 -->
 

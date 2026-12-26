@@ -24,6 +24,7 @@ SCRIPT = ROOT / "scripts/submit-linux-packages.py"
 SPEC = importlib.util.spec_from_file_location("submit_linux_packages", SCRIPT)
 action = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(action)
+ACTION = (ROOT / ".github/actions/submit-linux-packages/action.yml").read_text(encoding="utf-8")
 FIXTURE = ROOT / "tests/fixtures/sample-tool-1.2.3.json"
 GIT = "/usr/bin/git"
 MANIFEST_PATH = "releases/sample-tool/1.2.3.json"
@@ -43,6 +44,49 @@ def consumer_path():
         "rpm": {"repository_file": "https://repo.wyrd.foo/wyrd.repo"},
         "aur": {"packages": ["sample-tool-bin"]},
     }
+
+
+def step(name):
+    """The named step of the action, with the YAML's indentation removed."""
+    _, _, body = ACTION.partition(f"    - name: {name}\n")
+    assert body, name
+    return [line.strip() for line in body.partition("\n    - name: ")[0].strip().splitlines()]
+
+
+class ActionTests(unittest.TestCase):
+    TOKEN_STEP = "Create repository-scoped installation token"
+    SUBMIT_STEP = "Commit release manifest and request publication"
+
+    def test_a_dry_run_reaches_no_step_that_takes_a_credential(self):
+        for name in (self.TOKEN_STEP, self.SUBMIT_STEP):
+            with self.subTest(name=name):
+                self.assertIn("if: inputs.dry-run == 'false'", step(name))
+        self.assertEqual(ACTION.count("    - name: "), 3)
+
+    def test_the_token_is_limited_to_the_publisher_contents(self):
+        lines = step(self.TOKEN_STEP)
+        self.assertEqual(lines[lines.index("with:") + 1:], [
+            "client-id: ${{ env.REPO_WYRD_FOO_PUBLISHER_APP_ID }}",
+            "private-key: ${{ env.REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY }}",
+            "owner: wyrd-company",
+            "repositories: repo.wyrd.foo",
+            "permission-contents: write",
+        ])
+
+    def test_each_step_receives_its_inputs_and_only_the_token_step_the_key(self):
+        prepare = step("Prepare Linux package submission")
+        for line in ("VERSION: ${{ inputs.version }}", "RELEASE: ${{ inputs.release }}",
+                     "FILES_DIRECTORY: ${{ inputs.files-directory }}",
+                     "CONSUMER_PATH: ${{ inputs.consumer-path }}", "DRY_RUN: ${{ inputs.dry-run }}"):
+            with self.subTest(line=line):
+                self.assertIn(line, prepare)
+        submit = step(self.SUBMIT_STEP)
+        for line in ("APP_SLUG: ${{ steps.token.outputs.app-slug }}", "APP_TOKEN: ${{ steps.token.outputs.token }}",
+                     "GH_TOKEN: ${{ steps.token.outputs.token }}",
+                     "PUBLISHER_WORK: ${{ steps.prepare.outputs.work }}",
+                     *(f'{name}: ""' for name in action.APP_ENV)):
+            with self.subTest(line=line):
+                self.assertIn(line, submit)
 
 
 class InputTests(unittest.TestCase):
@@ -197,8 +241,10 @@ class SubmissionTests(unittest.TestCase):
         (self.tools / "git").symlink_to(GIT)
         for package_tool in ("dpkg-deb", "rpm"):
             self.executable(self.tools / package_tool, """
+                import os
                 import sys
                 from pathlib import Path
+                assert not any(name.startswith("REPO_WYRD_FOO_PUBLISHER_") for name in os.environ)
                 arguments = sys.argv[1:]
                 if arguments[:1] == ["-f"]:
                     name, version, architecture = Path(arguments[1]).read_text().splitlines()
@@ -342,6 +388,12 @@ class SubmissionTests(unittest.TestCase):
         self.git(self.source, "commit", "--quiet", "--allow-empty", "-m", "untagged commit")
         self.check_failure(self.invoke(), "source tag does not resolve to source.commit")
 
+    def test_dry_run_rejects_a_consumer_path_without_the_aur_package(self):
+        consumer = consumer_path()
+        del consumer["aur"]
+        self.check_failure(self.invoke(CONSUMER_PATH=json.dumps(consumer)), "consumer-path expected")
+        self.assertFalse(self.aur.exists())
+
     def test_rejects_inbox_version_already_used_by_different_content(self):
         self.submit()
         self.archive("neutral-c.tar.gz", 62, abi=3)
@@ -417,14 +469,14 @@ class AurTests(unittest.TestCase):
                             user = value
                     container, program, *rest = arguments
                     if program == "systemctl":
-                        print("degraded")
+                        print("starting" if scenario == "never-boots" else "degraded")
                     elif program == "git" and "clone" in rest:
                         assert user == "builder"
                         assert "https://aur.archlinux.org/sample-tool-bin.git" in rest
                         if scenario == "unreadable":
                             sys.exit("AUR unreachable")
                     elif program == "git" and "rev-parse" in rest:
-                        if scenario == "empty":
+                        if scenario in ("empty", "wrong-version-unpublished"):
                             sys.exit(1)
                     elif program == "cat":
                         print("pkgver = 1.2.2\npkgrel = 1")
@@ -438,6 +490,15 @@ class AurTests(unittest.TestCase):
                         assert "--skipinteg" not in rest and "--skipchecksums" not in rest
                         if rest == ["--packagelist"]:
                             print("/home/builder/candidate/sample-tool-bin-1.2.3-1-x86_64.pkg.tar.zst")
+                        elif "--verifysource" in rest:
+                            if scenario == "old-unreachable":
+                                sys.exit("curl: (7) Failed to connect to repo.wyrd.foo")
+                            if scenario == "old-gone":
+                                sys.exit("curl: (22) The requested URL returned error: 404")
+                            if scenario == "old-altered":
+                                sys.exit("One or more files did not pass the validity check!")
+                        elif "--install" in rest and scenario in ("old-gone", "old-altered"):
+                            sys.exit(f"makepkg: {scenario}")
                         elif "--install" in rest and scenario == "old-fails":
                             sys.exit("pacman: published files conflict")
                         elif "--install" in rest and scenario == "old-build-fails":
@@ -446,15 +507,18 @@ class AurTests(unittest.TestCase):
                             sys.exit("AUR source failed SHA-256")
                     elif program == "pacman" and rest[0] == "-U":
                         assert not rest[-1].startswith("/tmp/")
-                        if scenario == "upgrade-fails" and container == "system-2":
-                            sys.exit("pacman: upgrade transaction failed")
+                        if (scenario, container) in (("install-fails", "system-1"), ("upgrade-fails", "system-2")):
+                            print("sample-tool-bin: /usr/bin/sample-tool exists in filesystem")
+                            sys.exit("error: failed to commit transaction")
+                        if (scenario, container) in (("install-script-fails", "system-1"), ("upgrade-script-fails", "system-2")):
+                            print("error: command failed to execute correctly", file=sys.stderr)
                     elif program == "pacman" and rest[0] == "-Qp":
                         print("sample-tool-bin 1.2.3-1")
                     elif program == "pacman" and rest[0] == "-Q":
-                        if scenario == "wrong-version":
+                        if scenario.startswith("wrong-version"):
                             print("sample-tool-bin 1.2.4-1")
                         elif container == "system-2" and not any(
-                            call[:4] == ["exec", "system-2", "pacman", "-U"]
+                            "system-2" in call and "-U" in call
                             for call in map(json.loads, previous)
                         ):
                             print("sample-tool-bin 1.2.2-1")
@@ -489,8 +553,13 @@ class AurTests(unittest.TestCase):
         for scenario, error in (
             ("candidate-fails", "AUR source failed SHA-256"),
             ("wrong-version", "expected sample-tool-bin at pkgver 1.2.3"),
+            ("wrong-version-unpublished", "expected sample-tool-bin at pkgver 1.2.3"),
             ("wrong-owner", "owned by other-package, expected sample-tool-bin"),
-            ("upgrade-fails", "pacman: upgrade transaction failed"),
+            ("never-boots", "did not finish booting systemd (starting)"),
+            ("install-fails", "/usr/bin/sample-tool exists in filesystem"),
+            ("upgrade-fails", "/usr/bin/sample-tool exists in filesystem"),
+            ("install-script-fails", "An install script of sample-tool-bin 1.2.3 failed"),
+            ("upgrade-script-fails", "An install script of sample-tool-bin 1.2.3 failed"),
         ):
             with self.subTest(scenario=scenario):
                 result, _ = self.simulate(scenario)
@@ -502,12 +571,14 @@ class AurTests(unittest.TestCase):
             ("unreadable", "Cannot read AUR package sample-tool-bin after four attempts. AUR unreachable"),
             ("newer", "The AUR has newer sample-tool-bin"),
             ("comparison-error", "vercmp failed"),
+            ("old-unreachable", "Cannot download the published sample-tool-bin 1.2.2-1 after four attempts"),
         ):
             with self.subTest(scenario=scenario):
                 result, calls = self.simulate(scenario)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn(error, result.stderr)
                 self.assertEqual(sum("clone" in call for call in calls), 4 if scenario == "unreadable" else 1)
+                self.assertEqual(sum("--verifysource" in call for call in calls), 4 if scenario == "old-unreachable" else 0)
                 self.assertFalse(any("makepkg" in call and "--install" in call for call in calls))
 
     def test_empty_or_uninstallable_published_recipe_does_not_block_first_install(self):
@@ -515,6 +586,8 @@ class AurTests(unittest.TestCase):
             ("empty", "The AUR has no published sample-tool-bin to upgrade."),
             ("old-fails", "pacman: published files conflict"),
             ("old-build-fails", "makepkg: published build failed"),
+            ("old-gone", "makepkg: old-gone"),
+            ("old-altered", "makepkg: old-altered"),
         ):
             with self.subTest(scenario=scenario):
                 result, calls = self.simulate(scenario)
