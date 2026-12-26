@@ -407,19 +407,19 @@ class ManifestTests(unittest.TestCase):
 
     def test_checked_in_allowlist_is_exactly_the_approved_products(self) -> None:
         products = repository.load_product_allowlist(ROOT / "config" / "products.json")
-        self.assertEqual(set(products), {"dcb", "deck", "toha", "trowel", "wyrwood"})
-        self.assertEqual(products["dcb"]["package"]["description"], "Build and run development containers")
-        self.assertEqual(products["dcb"]["package"]["homepage"], "https://github.com/wyrd-company/devcontainer-builder")
-        self.assertEqual(products["dcb"]["package"]["maintainer"], "Wyrd Company <support@wyrd.company>")
-        for name in ("dcb", "deck", "toha", "trowel", "wyrwood"):
+        self.assertEqual(set(products), {"dcbuild", "deck", "toha", "trowel", "wyrwood"})
+        self.assertEqual(products["dcbuild"]["package"]["description"], "Build and run development containers")
+        self.assertEqual(products["dcbuild"]["package"]["homepage"], "https://github.com/wyrd-company/devcontainer-builder")
+        self.assertEqual(products["dcbuild"]["package"]["maintainer"], "Wyrd Company <support@wyrd.company>")
+        for name in ("dcbuild", "deck", "toha", "trowel", "wyrwood"):
             with self.subTest(product=name):
-                repository_name = "devcontainer-builder" if name == "dcb" else name
+                repository_name = "devcontainer-builder" if name == "dcbuild" else name
                 self.assertEqual(products[name]["source_repository"], f"wyrd-company/{repository_name}")
                 # Ubuntu, Debian and the AUR ship Kong decK as deck, so deck's native
                 # package is wyrd-deck and its AUR package wyrd-deck-bin.
                 self.assertEqual(products[name]["package"]["name"], "wyrd-deck" if name == "deck" else name)
                 self.assertEqual(products[name]["package"]["binary"], name)
-                self.assertEqual(products[name]["package"]["license"], "MIT" if name == "dcb" else "Apache-2.0")
+                self.assertEqual(products[name]["package"]["license"], "MIT" if name == "dcbuild" else "Apache-2.0")
                 self.assertEqual(products[name]["publish"]["apt"], {"suite": "stable", "component": "main"})
                 self.assertEqual(products[name]["publish"]["rpm"], {"channel": "stable"})
                 self.assertEqual(products[name]["publish"]["aur"]["package"], f"{products[name]['package']['name']}-bin")

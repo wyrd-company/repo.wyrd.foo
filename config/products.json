@@ -101,11 +101,11 @@
         }
       }
     },
-    "dcb": {
+    "dcbuild": {
       "source_repository": "wyrd-company/devcontainer-builder",
       "package": {
-        "name": "dcb",
-        "binary": "dcb",
+        "name": "dcbuild",
+        "binary": "dcbuild",
         "description": "Build and run development containers",
         "homepage": "https://github.com/wyrd-company/devcontainer-builder",
         "license": "MIT",
@@ -120,7 +120,7 @@
           "channel": "stable"
         },
         "aur": {
-          "package": "dcb-bin"
+          "package": "dcbuild-bin"
         }
       }
     },
