@@ -77,8 +77,9 @@ Select both `github-release` and `linux-packages` in the [release chain intervie
 | `wyrd-company/trowel` | `trowel trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` | `trowel-bin trowel -validate -config /dev/stdin <<< '{webhooks: [{path: /smoke, subject: smoke}]}'` |
 | `wyrd-company/wyrwood` | `wyrwood wyrwood --version` | `wyrwood-bin wyrwood --version` |
 | `wyrd-company/deck` | `wyrd-deck deck --version` | `wyrd-deck-bin deck --version` |
+| `wyrd-company/devcontainer-builder` | `dcbuild dcbuild --version` | `dcbuild-bin dcbuild --version` |
 
-`wyrd-company/devcontainer-builder` cannot use this yet. `iproute2` has a command called `dcb` too, so our package does not install on Arch or Fedora when `iproute2` is there, and on Debian root gets the other command. [Its issue](https://github.com/wyrd-company/devcontainer-builder/issues/112) has the details.
+`dcbuild` was called `dcb` up to 0.4.0. Those releases cannot use this: `iproute2` also installs a `dcb` command, so the old package does not install on Arch, or on Fedora when `iproute2` is there. The packages already published as `dcb` stay in the repositories.
 
 | Interview answer | Value |
 | --- | --- |
