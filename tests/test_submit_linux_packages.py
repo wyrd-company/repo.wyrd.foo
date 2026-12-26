@@ -463,8 +463,11 @@ class AurTests(unittest.TestCase):
                     print(f"system-{count + 1}")
                 elif case == "exec":
                     user = None
+                    environment = {}
                     while arguments[0].startswith("--"):
                         option, value, *arguments = arguments
+                        if option == "--env":
+                            environment.update([value.split("=", 1)])
                         if option == "--user":
                             user = value
                     container, program, *rest = arguments
@@ -493,6 +496,8 @@ class AurTests(unittest.TestCase):
                         elif "--verifysource" in rest:
                             if scenario == "old-unreachable":
                                 sys.exit("curl: (7) Failed to connect to repo.wyrd.foo")
+                            if scenario in ("old-503", "old-429"):
+                                sys.exit(f"curl: (22) The requested URL returned error: {scenario[4:]}")
                             if scenario == "old-gone":
                                 sys.exit("curl: (22) The requested URL returned error: 404")
                             if scenario == "old-altered":
@@ -507,15 +512,19 @@ class AurTests(unittest.TestCase):
                             sys.exit("AUR source failed SHA-256")
                     elif program == "pacman" and rest[0] == "-U":
                         assert not rest[-1].startswith("/tmp/")
+                        assert environment == {"LC_ALL": "C.UTF-8"}
                         if (scenario, container) in (("install-fails", "system-1"), ("upgrade-fails", "system-2")):
                             print("sample-tool-bin: /usr/bin/sample-tool exists in filesystem")
                             sys.exit("error: failed to commit transaction")
                         if (scenario, container) in (("install-script-fails", "system-1"), ("upgrade-script-fails", "system-2")):
-                            print("error: command failed to execute correctly", file=sys.stderr)
+                            # Docker can put a script's output in the middle of pacman's message.
+                            print("error: adduser: command not found\ncommand failed to execute correctly")
+                        if scenario == "install-script-killed":
+                            print("error: command terminated by signal 9: Killed", file=sys.stderr)
                     elif program == "pacman" and rest[0] == "-Qp":
                         print("sample-tool-bin 1.2.3-1")
                     elif program == "pacman" and rest[0] == "-Q":
-                        if scenario.startswith("wrong-version"):
+                        if scenario.startswith("wrong-version") or (scenario, container) == ("wrong-upgrade", "system-2"):
                             print("sample-tool-bin 1.2.4-1")
                         elif container == "system-2" and not any(
                             "system-2" in call and "-U" in call
@@ -554,12 +563,14 @@ class AurTests(unittest.TestCase):
             ("candidate-fails", "AUR source failed SHA-256"),
             ("wrong-version", "expected sample-tool-bin at pkgver 1.2.3"),
             ("wrong-version-unpublished", "expected sample-tool-bin at pkgver 1.2.3"),
+            ("wrong-upgrade", "expected sample-tool-bin at pkgver 1.2.3"),
             ("wrong-owner", "owned by other-package, expected sample-tool-bin"),
             ("never-boots", "did not finish booting systemd (starting)"),
             ("install-fails", "/usr/bin/sample-tool exists in filesystem"),
             ("upgrade-fails", "/usr/bin/sample-tool exists in filesystem"),
             ("install-script-fails", "An install script of sample-tool-bin 1.2.3 failed"),
             ("upgrade-script-fails", "An install script of sample-tool-bin 1.2.3 failed"),
+            ("install-script-killed", "An install script of sample-tool-bin 1.2.3 failed"),
         ):
             with self.subTest(scenario=scenario):
                 result, _ = self.simulate(scenario)
@@ -571,14 +582,15 @@ class AurTests(unittest.TestCase):
             ("unreadable", "Cannot read AUR package sample-tool-bin after four attempts. AUR unreachable"),
             ("newer", "The AUR has newer sample-tool-bin"),
             ("comparison-error", "vercmp failed"),
-            ("old-unreachable", "Cannot download the published sample-tool-bin 1.2.2-1 after four attempts"),
+            *((scenario, "Cannot download the published sample-tool-bin 1.2.2-1 after four attempts")
+              for scenario in ("old-unreachable", "old-503", "old-429")),
         ):
             with self.subTest(scenario=scenario):
                 result, calls = self.simulate(scenario)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn(error, result.stderr)
                 self.assertEqual(sum("clone" in call for call in calls), 4 if scenario == "unreadable" else 1)
-                self.assertEqual(sum("--verifysource" in call for call in calls), 4 if scenario == "old-unreachable" else 0)
+                self.assertEqual(sum("--verifysource" in call for call in calls), 4 if scenario.startswith("old-") else 0)
                 self.assertFalse(any("makepkg" in call and "--install" in call for call in calls))
 
     def test_empty_or_uninstallable_published_recipe_does_not_block_first_install(self):

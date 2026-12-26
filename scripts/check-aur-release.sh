@@ -53,14 +53,16 @@ check_install() {
 }
 
 # pacman exits 0 when a package's install script fails, so its message decides.
+# It writes "error: " and the message in two steps, and Docker can put the
+# script's own output between them, so only the message itself is matched.
 install_candidate() {
   local output
-  if ! output="$(docker exec --env LC_ALL=C "$container" pacman -U --noconfirm -- "$1" 2>&1)"; then
+  if ! output="$(docker exec --env LC_ALL=C.UTF-8 "$container" pacman -U --noconfirm -- "$1" 2>&1)"; then
     printf '%s\n' "$output" >&2
     return 1
   fi
   printf '%s\n' "$output"
-  if grep -q '^error: command failed to execute correctly' <<<"$output"; then
+  if grep -Eq 'command (failed to execute correctly|terminated by signal)' <<<"$output"; then
     echo "An install script of $package $version failed on Arch. pacman reported success; its output is above." >&2
     return 1
   fi
@@ -112,14 +114,14 @@ if [[ "$comparison" == 1 ]]; then
   echo "The AUR has newer $package $published_version than the candidate $candidate_version." >&2
   exit 1
 fi
-# A source that is gone or altered leaves nothing to upgrade from. A server
-# that does not answer says nothing about that, so it fails the check.
+# A source that is gone or altered leaves nothing to upgrade from. Any other
+# failed download says nothing about that, so it fails the check.
 for attempt in 1 2 3 4; do
   if reason="$(docker exec --user builder --workdir "$published" "$container" \
       makepkg --verifysource --noconfirm 2>&1)"; then
     break
   fi
-  if ! grep -q '^curl: ([0-9]' <<<"$reason" || grep -q 'returned error: 4' <<<"$reason"; then
+  if ! grep -q '^curl: ([0-9]' <<<"$reason" || grep -Eq 'returned error: 4(04|10)' <<<"$reason"; then
     break
   fi
   if [[ "$attempt" == 4 ]]; then
