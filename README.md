@@ -90,7 +90,7 @@ On Arch Linux, `dcb-bin` conflicts with `iproute2`, which already owns `/usr/bin
 | `linux_packages_submit_recipe` | `wyrd-company/repo.wyrd.foo/.github/actions/submit-linux-packages@<commit>` |
 | `linux_packages_secrets` | `REPO_WYRD_FOO_PUBLISHER_APP_ID,REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY` |
 
-Replace `<commit>` with the full Git commit that contains the action. Set the two Actions secrets to the publisher App's client ID and private key. The release chain passes them as environment variables when the GitHub Release is public. It passes `version`, `release` (the bare version tag), `files-directory` (including `SHA256SUMS`), `consumer-path` (the plan's JSON) and `dry-run` to the action on an x86-64 Ubuntu runner.
+Replace `<commit>` with the full Git commit that contains the action. Set the two Actions secrets to the publisher App's client ID and private key. The action takes the key for now, until [a signed token replaces it](https://github.com/wyrd-company/repo.wyrd.foo/issues/13). The release chain passes them as environment variables when the GitHub Release is public. It passes `version`, `release` (the bare version tag), `files-directory` (including `SHA256SUMS`), `consumer-path` (the plan's JSON) and `dry-run` to the action on an x86-64 Ubuntu runner.
 
 The dry run uses the publisher commit currently pinned on `main`. It checks the product, the release tag and commit, the package metadata and digests, what consumers will install, and whether the inbox already holds different content for that version. It builds the publisher's AUR recipe against the staged archive, installs it in Arch with systemd, and upgrades a second system from the published recipe when that version builds and installs. The publisher credential, public release URLs and publisher availability are checked at submission and publication time.
 
@@ -98,7 +98,7 @@ The dry run uses the publisher commit currently pinned on `main`. It checks the 
 
 ## Submit a release
 
-Product repositories submit a release manifest with the
+Product repositories that build their own manifest submit it with the
 `wyrd-company/repo.wyrd.foo/.github/actions/submit-release` action, pinned by
 commit. It validates the manifest, commits it to the `release-manifests` inbox
 and requests publication of that commit.
