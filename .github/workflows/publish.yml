@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: wyrd-company/repo.wyrd.foo
-          ref: e8d0be76d512eb6b9c604d942a1c21a1f3eb03e1 # PUBLISHER_CODE_SHA_SENTINEL
+          ref: c0e9f37768f4f8772ce9607638b678dc6be9beb7 # PUBLISHER_CODE_SHA_SENTINEL
           path: publisher
           persist-credentials: false
 
