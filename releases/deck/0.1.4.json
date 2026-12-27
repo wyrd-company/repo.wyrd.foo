@@ -1,0 +1,86 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "deck_0.1.4_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "6342d88f87c9cd8348210a977b3ad4912a833944c068ee15f8f41f0653fe072d",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/deck_0.1.4_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "deck_0.1.4_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "bbfe2d8f9472e51c59614760bbfff879baf0970fed036ba6f3789c12faf28e7c",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/deck_0.1.4_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "wyrd-deck_0.1.4_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "47fbbb6a4f1db21c2f3852c2bdf67e6d9052fc03d7d0491db09746b0873c5b97",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/wyrd-deck_0.1.4_linux_x86_64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "wyrd-deck_0.1.4_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "55aa36c43e651d77c2fbd6bfe2ab2e32613bcf7124a680e918bd48e245a769fe",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/wyrd-deck_0.1.4_linux_aarch64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "wyrd-deck_0.1.4_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "a4241c97f43eacc7143442ce51f3b2902902ea05661c1494826b88fb069b28e6",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/wyrd-deck_0.1.4_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "wyrd-deck_0.1.4_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "7e6ee713590b5dd25026cc97f93261938a0e2fc4c22367c1ddad2dd235e85db4",
+      "url": "https://github.com/wyrd-company/deck/releases/download/0.1.4/wyrd-deck_0.1.4_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "deck",
+    "description": "Discord conversations for agents through a secret-holding service",
+    "homepage": "https://github.com/wyrd-company/deck",
+    "license": "Apache-2.0",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "wyrd-deck"
+  },
+  "product": "deck",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "package": "wyrd-deck-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "e57a7a2b20c369bff7c1a9c0fea7abc77416988f",
+    "repository": "wyrd-company/deck"
+  },
+  "tag": "0.1.4",
+  "version": "0.1.4"
+}
