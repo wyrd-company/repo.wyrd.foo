@@ -1,0 +1,86 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "dcbuild_0.5.0_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "1449f11050aaa310e152434170367e7caf351bf6f532beb7224c13c38acbadb5",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "dcbuild_0.5.0_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "8cf42ecc232b2caf01f4f346f434a24b7903a753b74cf4995aef1eed530adcf9",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_x86_64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "dcbuild_0.5.0_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "f1e8f8725d063e1ce122d2a4f1c3e9114434c211cce077f7141a10e73dc67e06",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcbuild_0.5.0_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "04b2cee8c935c68022072e756a1fa9ef3b73d0fe636144766b4161198e9cfb3a",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcbuild_0.5.0_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "b4d57403c03c0e2f854f58496110ba07e3e720fdd6e8553bff3700aab02a42d0",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_aarch64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "dcbuild_0.5.0_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "38dcb4b3f3f29523b746e6b99ba30a72b19403864254f0e3f2593f4674cab530",
+      "url": "https://github.com/wyrd-company/devcontainer-builder/releases/download/0.5.0/dcbuild_0.5.0_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "dcbuild",
+    "description": "Build and run development containers",
+    "homepage": "https://github.com/wyrd-company/devcontainer-builder",
+    "license": "MIT",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "dcbuild"
+  },
+  "product": "dcbuild",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "package": "dcbuild-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "11029c50e8c25c3734d81b0f1e7ca3782e009be8",
+    "repository": "wyrd-company/devcontainer-builder"
+  },
+  "tag": "0.5.0",
+  "version": "0.5.0"
+}
