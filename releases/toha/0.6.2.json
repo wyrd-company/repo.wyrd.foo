@@ -1,0 +1,86 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "toha_0.6.2_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "c0be379e72f280ee750eb42a5a1e39c9349b6f09d43889c8e6ae98d8cf1bb978",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "toha_0.6.2_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "a135257cb6974c86ed1c895af6dc5cf599d601f2c729dc524d81139b0e7e134f",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "toha_0.6.2_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "fbc5aea30b0bc09b75932d28074a97f2b53a94769924eaf226aa3b411c0e9361",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_x86_64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "toha_0.6.2_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "666ba8fe8d2b0019d3a42f84d0625bee3ca4e9fa7cff3dad10e043a2b63e2a85",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_aarch64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "toha_0.6.2_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "91b2b12bf7e258dbfac8ccf1e3b185489e4a28d15ccbbb83f61de2134aca6b7f",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "toha_0.6.2_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "f53054b972792c95bd62f3270a9363e73634f7c8293c1c9a2e18f8baf393d196",
+      "url": "https://github.com/wyrd-company/toha/releases/download/0.6.2/toha_0.6.2_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "toha",
+    "description": "Generate projects and files from templates",
+    "homepage": "https://github.com/wyrd-company/toha",
+    "license": "Apache-2.0",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "toha"
+  },
+  "product": "toha",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "package": "toha-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "74630126ff26908cec4c8d444886abc204682744",
+    "repository": "wyrd-company/toha"
+  },
+  "tag": "0.6.2",
+  "version": "0.6.2"
+}
