@@ -1,0 +1,101 @@
+{
+  "artifacts": [
+    {
+      "arch": "amd64",
+      "filename": "wyrwood_0.7.4_linux_x86_64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "a21fdea323738d77835a7f8abe058d15f8555a71fa348f391ef9955b163fee16",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_x86_64.tar.gz"
+    },
+    {
+      "arch": "arm64",
+      "filename": "wyrwood_0.7.4_linux_aarch64.tar.gz",
+      "format": "tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "sha256": "3b842d75796e941aabc109fbb4dc4afb20cf1300ef578a59a20faa99c533405e",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_aarch64.tar.gz"
+    },
+    {
+      "arch": "amd64",
+      "filename": "wyrwood_0.7.4_linux_x86_64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "828c45170894038f322156f449e0c82f2383310aa04be5d1aeec88857d89195f",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_x86_64.deb"
+    },
+    {
+      "arch": "arm64",
+      "filename": "wyrwood_0.7.4_linux_aarch64.deb",
+      "format": "deb",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "7454765d38b822092446b34c7acb5329fe5ca8d632f028360b45a9d49e18214e",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_aarch64.deb"
+    },
+    {
+      "arch": "amd64",
+      "filename": "wyrwood_0.7.4_linux_x86_64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "7cef6bdcd3a8b632244e60c948fd1c153551d00b0eb23bed827418d83249e182",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_x86_64.rpm"
+    },
+    {
+      "arch": "arm64",
+      "filename": "wyrwood_0.7.4_linux_aarch64.rpm",
+      "format": "rpm",
+      "kind": "package",
+      "os": "linux",
+      "sha256": "7200b8f676b47bfd85203b27419ba3200c157011a9c121df6f6b322a8e1ecdf4",
+      "url": "https://github.com/wyrd-company/wyrwood/releases/download/0.7.4/wyrwood_0.7.4_linux_aarch64.rpm"
+    }
+  ],
+  "package": {
+    "binary": "wyrwood",
+    "description": "Filtered SSH-agent endpoints for containers",
+    "homepage": "https://github.com/wyrd-company/wyrwood",
+    "license": "Apache-2.0",
+    "maintainer": "Wyrd Company <support@wyrd.company>",
+    "name": "wyrwood"
+  },
+  "product": "wyrwood",
+  "publish": {
+    "apt": {
+      "component": "main",
+      "suite": "stable"
+    },
+    "aur": {
+      "installation": {
+        "files": {
+          "packaging/preinstall.sh": "/usr/lib/wyrwood/preinstall.sh",
+          "packaging/wyrwood-agent.service": "/usr/lib/systemd/system/wyrwood-agent.service",
+          "packaging/wyrwood-engine-proxy.service": "/usr/lib/systemd/system/wyrwood-engine-proxy.service",
+          "packaging/wyrwood-engine-upgrade.hook": "/usr/share/libalpm/hooks/wyrwood-engine-upgrade.hook",
+          "packaging/wyrwood.tmpfiles": "/usr/lib/tmpfiles.d/wyrwood.conf"
+        },
+        "hooks": {
+          "post-install": "packaging/postinstall.sh",
+          "post-remove": "packaging/postremove.sh",
+          "pre-install": "packaging/preinstall.sh",
+          "pre-remove": "packaging/preremove.sh"
+        }
+      },
+      "package": "wyrwood-bin"
+    },
+    "rpm": {
+      "channel": "stable"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "fff1cea4dce66a1a5ad825ecafa505b41b971653",
+    "repository": "wyrd-company/wyrwood"
+  },
+  "tag": "0.7.4",
+  "version": "0.7.4"
+}
